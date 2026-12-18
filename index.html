@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>親子看卡通學英文 - YouTube 互動字幕版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            peppa: '#FF8FAB',
+            peppaDark: '#FB6F92',
+            skyBlue: '#38BDF8',
+            sunny: '#FBBF24',
+            cream: '#FFF9F5',
+            mint: '#34D399',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF9F5;
+      font-family: 'Noto Sans TC', sans-serif;
+      color: #334155;
+      overflow-x: hidden;
+    }
+
+    /* Story Theater Animations */
+    @keyframes rainFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(140px); opacity: 0; }
+    }
+    .rain-drop { animation: rainFall 1.1s linear infinite; }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sun-spin { transform-origin: center; animation: sunSpin 16s linear infinite; }
+
+    @keyframes bounceJump {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(-20px); }
+      60% { transform: translateY(-18px); }
+    }
+    .animate-jump { animation: bounceJump 0.9s ease-in-out infinite; }
+
+    @keyframes splashPop {
+      0%, 100% { transform: scale(0.85) translateY(4px); opacity: 0.5; }
+      50% { transform: scale(1.15) translateY(-10px); opacity: 1; }
+    }
+    .animate-splash { animation: splashPop 0.9s ease-in-out infinite; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Highlighted Vocabulary Pill */
+    .vocab-word {
+      display: inline-block;
+      background-color: #FEF3C7;
+      color: #B45309;
+      border-bottom: 3px solid #F59E0B;
+      border-radius: 10px;
+      padding: 1px 8px;
+      margin: 0 2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vocab-word:hover {
+      background-color: #FDE68A;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+    }
+    .vocab-word:active { transform: scale(0.96); }
+
+    /* Plain clickable word for TTS */
+    .plain-word {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 0 2px;
+      transition: background-color 0.15s;
+    }
+    .plain-word:hover {
+      background-color: #E0F2FE;
+      color: #0369A1;
+    }
+
+    /* Drag-over visual state */
+    .drag-active {
+      border-color: #FB6F92 !important;
+      background-color: #FFF1F2 !important;
+      transform: scale(1.01);
+    }
+
+    /* Custom Scrollbar */
+    .nice-scroll::-webkit-scrollbar { width: 8px; }
+    .nice-scroll::-webkit-scrollbar-track { background: #FFF1F2; border-radius: 999px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: #FBCFE8; border-radius: 999px; }
+    .nice-scroll::-webkit-scrollbar-thumb:hover { background: #F472B6; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-6 py-3 rounded-full shadow-xl font-bold text-white bg-slate-800/95 transition-all duration-300 flex items-center gap-2 text-sm sm:text-base">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">提示訊息</span>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="video-file-input" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" class="hidden" onchange="handleVideoFileSelect(this.files[0])" />
+  <input id="srt-file-input" type="file" accept=".srt,.vtt,.txt" class="hidden" onchange="handleSrtFileSelect(this.files[0])" />
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b-4 border-peppa/30 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-peppa to-peppaDark flex items-center justify-center text-2xl shadow-md border-2 border-white">
+          🐷
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-xl sm:text-2xl text-slate-800 leading-tight">
+            親子看卡通學英文 <span class="text-sm font-bold bg-pink-100 text-pink-600 px-2.5 py-0.5 rounded-full align-middle ml-1">YouTube 互動字幕版</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-pink-500 font-medium">
+            Peppa Pig 粉紅豬小妹・KK 音標 ＋ 自然發音拆解・支援 GitHub Pages
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Main Navigation Tabs -->
+      <nav class="flex flex-wrap justify-center gap-2 bg-orange-50/90 p-1.5 rounded-2xl border border-orange-100">
+        <button id="tab-btn-watch" onclick="switchTab('watch')" class="px-4 py-2 rounded-xl font-bold text-sm sm:text-base transition-all bg-peppaDark text-white shadow-md">
+          🎬 互動看卡通學英文
+        </button>
+        <button id="tab-btn-cards" onclick="switchTab('cards')" class="px-4 py-2 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-white">
+          🎴 重點單字卡 & 親子小測驗
+        </button>
+        <button id="tab-btn-import" onclick="switchTab('import')" class="px-4 py-2 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-white">
+          📥 匯入其他 YT 影片
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: WATCH & LEARN ==================== -->
+    <section id="tab-watch" class="space-y-5">
+
+      <!-- Mode Switcher & YouTube URL Bar -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-pink-100 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="mode-youtube-btn" onclick="setPlayerMode('youtube')" class="px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-rose-500 text-white shadow-sm flex items-center gap-1.5">
+            📺 YouTube 影片同步模式
+          </button>
+          <button id="mode-theater-btn" onclick="setPlayerMode('theater')" class="px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5">
+            🐷 故事劇院模式 (內建語音)
+          </button>
+          <button id="mode-local-btn" onclick="setPlayerMode('local')" class="px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5">
+            📂 本機 MP4 模式
+          </button>
+        </div>
+
+        <!-- YouTube URL Input & Load Button -->
+        <div class="flex flex-1 max-w-xl items-center gap-2">
+          <input id="yt-url-input" type="text" value="https://www.youtube.com/watch?v=ZHiJAhf3Cfk" placeholder="貼上 YouTube 網址或影片 ID 即可同步播放..." class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-peppaDark focus:outline-none text-sm bg-slate-50" />
+          <button onclick="loadYouTubeFromInput()" class="shrink-0 px-5 py-2.5 rounded-2xl bg-sunny hover:bg-amber-400 text-amber-950 font-bold text-sm shadow-sm transition-all active:scale-95">
+            載入
+          </button>
+        </div>
+
+        <!-- Compact File Actions (Visible in Local MP4 mode) -->
+        <div id="local-quick-actions" class="hidden flex-wrap items-center gap-2">
+          <span id="loaded-video-name" class="hidden text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full max-w-[180px] truncate"></span>
+          <button id="change-video-btn" onclick="document.getElementById('video-file-input').click()" class="hidden px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs border border-sky-200 transition-all">
+            🔄 更換影片
+          </button>
+          <button onclick="document.getElementById('srt-file-input').click()" class="px-3.5 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition-all">
+            📄 載入 .SRT
+          </button>
+        </div>
+      </div>
+
+      <!-- Sandbox / file:// Info Banner -->
+      <div id="sandbox-warning-banner" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl px-4 py-3 shadow-sm flex items-start justify-between gap-3 text-sm">
+        <div class="leading-relaxed">
+          💡 <strong>提醒：</strong>目前在預覽視窗中，YouTube 可能會顯示錯誤 153；將此檔案下載並改名為 <code class="bg-amber-200/70 px-1.5 py-0.5 rounded font-mono font-bold">index.html</code> 上傳至 GitHub Pages 後即可正常播放！現在可先切到「<button onclick="setPlayerMode('theater')" class="underline font-bold text-pink-600 hover:text-pink-700">故事劇院模式</button>」試用單字功能。
+        </div>
+        <button onclick="document.getElementById('sandbox-warning-banner').classList.add('hidden')" class="shrink-0 w-7 h-7 rounded-full bg-amber-200/60 hover:bg-amber-200 text-amber-900 font-bold flex items-center justify-center" title="關閉提醒">
+          ✕
+        </button>
+      </div>
+
+      <!-- Main Grid: Left Player + Subtitle Focus | Right Full Script -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- Video / Theater Stage Card -->
+          <div class="bg-white rounded-3xl overflow-hidden shadow-md border-2 border-pink-100">
+
+            <!-- MODE 0: YOUTUBE IFRAME PLAYER (Default) -->
+            <div id="yt-stage" class="relative w-full aspect-video bg-black overflow-hidden">
+              <div id="yt-player-host" class="w-full h-full"></div>
+            </div>
+
+            <!-- MODE 1: LOCAL MP4 VIDEO PLAYER -->
+            <div id="local-stage" class="hidden relative w-full aspect-video bg-slate-900 overflow-hidden">
+            </div>
+
+            <!-- MODE 2: STORY THEATER (Built-in SVG + Web Speech API) -->
+            <div id="theater-stage" class="hidden relative w-full aspect-video bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 overflow-hidden select-none">
+              <div class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur px-3.5 py-1.5 rounded-full shadow-sm border border-pink-100 flex items-center gap-2">
+                <span class="text-sm font-bold text-pink-600" id="episode-badge-title">EP 1: Muddy Puddles 泥巴水坑</span>
+              </div>
+              <div class="absolute top-3 right-3 z-10 bg-sunny text-amber-950 px-3.5 py-1.5 rounded-full shadow-sm font-bold text-sm flex items-center gap-1.5">
+                <span>🎙️</span>
+                <span id="speaker-name">Narrator 旁白</span>
+              </div>
+              <div id="scene-svg-container" class="w-full h-full flex items-center justify-center"></div>
+              <div class="absolute bottom-0 left-0 right-0 h-2 bg-white/50">
+                <div id="theater-progress" class="h-full bg-gradient-to-r from-peppa to-sunny transition-all duration-300" style="width: 6%;"></div>
+              </div>
+            </div>
+
+            <!-- Playback Controls Bar -->
+            <div class="p-4 bg-white border-t border-pink-50 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="prevLine()" title="上一句" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-all">
+                  ⏮️
+                </button>
+                <button id="play-pause-btn" onclick="togglePlay()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-peppaDark to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                  <span id="play-icon">▶️</span>
+                  <span id="play-text">開始播放</span>
+                </button>
+                <button onclick="nextLine()" title="下一句" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-all">
+                  ⏭️
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="speed-btn" onclick="cycleSpeed()" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-sm border border-sky-200 transition-all">
+                  ⚡ 1.0x 正常
+                </button>
+                <button id="loop-btn" onclick="toggleLoop()" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm border border-slate-200 transition-all">
+                  🔁 單句重播：關
+                </button>
+                <button id="zh-toggle-btn" onclick="toggleChinese()" class="px-3.5 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm border border-amber-200 transition-all">
+                  🇹🇼 隱藏中文
+                </button>
+              </div>
+            </div>
+
+            <!-- Subtitle Sync Offset Bar (For YouTube & Local MP4 Modes) -->
+            <div id="sync-offset-bar" class="px-4 py-2.5 bg-orange-50/70 border-t border-orange-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                ⏱️ 字幕時間軸微調
+                <span class="text-[11px] font-normal text-amber-700 hidden sm:inline">（片頭長短不同時可微調對齊）</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustOffset(-2)" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 font-bold text-amber-900 transition-all">-2s</button>
+                <button onclick="adjustOffset(-0.5)" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 font-bold text-amber-900 transition-all">-0.5s</button>
+                <span id="offset-display" class="px-3 py-1 rounded-xl bg-amber-200/70 text-amber-950 font-mono font-bold min-w-[92px] text-center">偏移: 0.0 秒</span>
+                <button onclick="adjustOffset(0.5)" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 font-bold text-amber-900 transition-all">+0.5s</button>
+                <button onclick="adjustOffset(2)" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 font-bold text-amber-900 transition-all">+2s</button>
+                <button onclick="resetOffset()" class="px-2.5 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 transition-all ml-1">歸零</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Subtitle Focus Box -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-200 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">
+                💡 點擊黃色重點單字看 KK 音標與自然發音拆解
+              </span>
+              <span id="line-counter" class="text-xs font-bold text-slate-400">1 / 16</span>
+            </div>
+
+            <div id="focus-en" class="font-display text-2xl sm:text-3xl font-bold text-slate-800 leading-relaxed my-2"></div>
+            <div id="focus-zh" class="text-base sm:text-lg text-slate-500 font-medium mt-2"></div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Full Interactive Script List (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-md border-2 border-pink-100 flex flex-col max-h-[640px]">
+          <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-pink-50/40 rounded-t-3xl">
+            <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+              📜 完整互動字幕
+            </h2>
+            <span class="text-xs font-bold text-pink-600 bg-white px-3 py-1 rounded-full border border-pink-100">
+              點句子直接跳轉播放
+            </span>
+          </div>
+
+          <div id="script-list" class="p-3 space-y-2 overflow-y-auto nice-scroll flex-1"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FLASHCARDS & QUIZ ==================== -->
+    <section id="tab-cards" class="hidden space-y-8">
+
+      <!-- Section A: Flashcards -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-pink-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-slate-800 flex items-center gap-2">
+              🗂️ 本集重點單字卡
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">點擊卡片翻面看中文意思、自然發音拆解與例句！</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl self-start">
+            <button id="filter-all-btn" onclick="setCardFilter('all')" class="px-4 py-1.5 rounded-xl font-bold text-sm bg-white text-pink-600 shadow-sm transition-all">
+              全部重點字 (<span id="all-vocab-count">16</span>)
+            </button>
+            <button id="filter-fav-btn" onclick="setCardFilter('fav')" class="px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:text-slate-800 transition-all">
+              ⭐ 已收藏單字 (<span id="fav-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Section B: Parent-Child Mini Quiz -->
+      <div class="bg-gradient-to-br from-sky-50 via-white to-amber-50 rounded-3xl p-5 sm:p-8 shadow-md border-2 border-sky-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-slate-800 flex items-center gap-2">
+              🎯 親子小測驗：聽發音選單字 ＆ 看中文選單字
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">每回合 5 題，答對收集星星，一起挑戰滿分吧！</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-white px-4 py-2 rounded-2xl border-2 border-amber-200 font-bold text-amber-600 shadow-sm">
+              ⭐ 星星：<span id="quiz-stars">0</span> / 5
+            </div>
+            <button onclick="startQuiz()" class="px-4 py-2 rounded-2xl bg-skyBlue hover:bg-sky-500 text-white font-bold text-sm shadow-sm transition-all">
+              🔄 重新出題
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="max-w-2xl mx-auto bg-white rounded-3xl p-6 shadow-sm border border-sky-100"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: IMPORT MP4 + SRT / TRANSCRIPT ==================== -->
+    <section id="tab-import" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Form -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-md border-2 border-pink-100 space-y-5">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-slate-800 flex items-center gap-2">
+              📥 匯入其他 YT 影片與字幕 (.SRT / 逐字稿)
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              貼上 YouTube 網址與逐字稿（或拖曳 `.srt` / `.vtt` 字幕檔），系統內建 80+ 個國小常見卡通單字，會自動標記黃色重點與 KK 音標！
+            </p>
+          </div>
+
+          <!-- Step 1: YouTube URL -->
+          <div>
+            <label class="block font-bold text-sm text-slate-700 mb-1.5">1. YouTube 影片網址或 ID（選填，留空則維持目前影片）</label>
+            <input id="import-yt-url" type="text" placeholder="例如：https://www.youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-peppaDark focus:outline-none bg-slate-50 text-sm" />
+          </div>
+
+          <!-- Optional MP4 Picker -->
+          <div class="bg-pink-50/60 rounded-2xl p-4 border-2 border-dashed border-pink-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-slate-800">或選擇本機 MP4 影片（離線模式用）</p>
+              <p id="import-video-status" class="text-xs text-slate-500 mt-0.5">尚未選擇本機影片</p>
+            </div>
+            <button onclick="document.getElementById('video-file-input').click()" class="shrink-0 px-4 py-2 rounded-xl bg-white hover:bg-pink-100 text-pink-600 font-bold text-sm border border-pink-200 shadow-sm transition-all">
+              📂 選擇 MP4 影片
+            </button>
+          </div>
+
+          <!-- Step 2: SRT/VTT Drag & Drop Zone -->
+          <div id="srt-dropzone" class="bg-amber-50/70 rounded-2xl p-5 border-2 border-dashed border-amber-300 text-center transition-all cursor-pointer" onclick="document.getElementById('srt-file-input').click()">
+            <div class="text-3xl mb-1">📄</div>
+            <p class="font-bold text-sm text-amber-900">2. 點擊或拖曳 `.SRT` / `.VTT` 字幕檔到這裡</p>
+            <p class="text-xs text-amber-700 mt-1">支援純英文字幕或中英雙語字幕，匯入後會自動填入下方預覽</p>
+          </div>
+
+          <!-- Step 3: Textarea for pasted transcript -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-sm text-slate-700">3. 或直接貼上含時間戳記的逐字稿</label>
+              <button onclick="fillSampleTranscript()" class="text-xs font-bold text-sky-600 hover:underline">
+                ✨ 填入範例逐字稿試試看
+              </button>
+            </div>
+            <textarea id="import-transcript" rows="7" placeholder="範例格式：&#10;0:05 Good morning everyone!&#10;0:10 Let us go to the park and play with our friends.&#10;&#10;也支援標準 SRT 格式（00:00:05,000 --> 00:00:08,500）" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-peppaDark focus:outline-none bg-slate-50 font-mono text-sm"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="applyImportedSubtitles()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-peppaDark to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-bold shadow-md transition-all flex items-center gap-2">
+              ✅ 套用並回到播放器
+            </button>
+            <button onclick="restorePeppaEpisode()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all">
+              🐷 恢復預設《泥巴水坑》
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Guide -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-amber-50 to-pink-50 rounded-3xl p-6 shadow-sm border-2 border-amber-200/70 space-y-4">
+          <h3 class="font-display font-bold text-xl text-amber-900 flex items-center gap-2">
+            💡 本機 MP4 學習小撇步
+          </h3>
+
+          <div class="space-y-3">
+            <div class="bg-white/90 rounded-2xl p-4 border border-amber-100 flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-peppaDark text-white font-black flex items-center justify-center shrink-0">1</div>
+              <div>
+                <p class="font-bold text-slate-800">完全離線、零廣告干擾</p>
+                <p class="text-sm text-slate-500 mt-0.5">檔案直接在瀏覽器記憶體讀取，不會上傳到任何伺服器，iPad 與電腦都能順暢播放。</p>
+              </div>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-amber-100 flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-skyBlue text-white font-black flex items-center justify-center shrink-0">2</div>
+              <div>
+                <p class="font-bold text-slate-800">內建 80+ 國小卡通重點字典</p>
+                <p class="text-sm text-slate-500 mt-0.5">匯入新卡通字幕時，只要出現常見單字（如 family, school, friend, water, dinosaur...）都會自動亮黃燈並附 KK 音標！</p>
+              </div>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-amber-100 flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-sunny text-amber-950 font-black flex items-center justify-center shrink-0">3</div>
+              <div>
+                <p class="font-bold text-slate-800">字幕慢了或快了？一鍵微調</p>
+                <p class="text-sm text-slate-500 mt-0.5">回到播放器下方有「-2s / -0.5s / +0.5s / +2s」按鈕，輕鬆對齊不同版本的片頭時間。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== WORD LEARNING MODAL ==================== -->
+  <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-amber-200 relative">
+      <button onclick="closeWordModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-all">
+        ✕
+      </button>
+
+      <!-- Header -->
+      <div class="pr-10 mb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 id="modal-word" class="font-display font-bold text-3xl sm:text-4xl text-slate-800">raining</h3>
+          <span id="modal-pos" class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold text-xs">v. 動詞</span>
+        </div>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-bold text-xs">KK 音標</span>
+          <span id="modal-kk" class="font-mono text-lg font-bold text-sky-700">[ˋrenɪŋ]</span>
+        </div>
+      </div>
+
+      <!-- Phonics Breakdown Box -->
+      <div class="bg-amber-50/90 rounded-2xl p-4 border-2 border-amber-200/80 mb-4">
+        <div class="text-xs font-bold text-amber-700 mb-2">✨ 自然發音拆解（Phonics 提示）</div>
+        <div id="modal-phonics-pills" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
+        <p id="modal-phonics-tip" class="text-sm text-amber-950 font-medium leading-relaxed"></p>
+      </div>
+
+      <!-- Meaning & Example -->
+      <div class="space-y-2 mb-5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold text-slate-400 shrink-0">中文意思</span>
+          <span id="modal-meaning" class="text-xl font-bold text-slate-800">正在下雨</span>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+          <span class="text-xs font-bold text-slate-400 block mb-1">🎬 例句</span>
+          <p id="modal-example" class="text-sm sm:text-base font-medium text-slate-700"></p>
+        </div>
+      </div>
+
+      <!-- Audio & Bookmark Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="speakModalWord(1.0)" class="flex-1 py-3 px-4 rounded-2xl bg-skyBlue hover:bg-sky-500 text-white font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+          🔊 正常唸一次
+        </button>
+        <button onclick="speakModalWord(0.65)" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-white font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+          🐢 0.65x 慢速唸
+        </button>
+        <button id="modal-fav-btn" onclick="toggleModalFavorite()" class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold transition-all flex items-center justify-center gap-1.5">
+          ⭐ 收藏單字
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-5 text-xs text-slate-400">
+    🐷 親子看卡通學英文（YouTube 互動字幕版）・支援 GitHub Pages、KK 音標與自然發音拆解
+  </footer>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN DICTIONARY (16 Core Peppa Words + 70+ Elementary Cartoon Words)
+    // =========================================================================
+// ... existing code ... -->
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    let currentScript = [...DEFAULT_SCRIPT];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let playerMode = 'youtube'; // Default: 'youtube' | 'theater' | 'local'
+    const SPEED_STEPS = [0.75, 1.0, 1.25];
+    let speedIndex = 1; // 1.0x
+    let isLooping = false;
+    let showChinese = true;
+    let subtitleOffset = 0.0; // seconds
+    let localVideoLoaded = false;
+    let currentVideoObjectUrl = null;
+    let favorites = JSON.parse(localStorage.getItem('peppa_local_fav_words') || '[]');
+    let cardFilter = 'all';
+    let currentModalWordKey = null;
+
+    // YouTube Player State
+    let currentYtVideoId = 'ZHiJAhf3Cfk';
+    let ytApiReady = false;
+    let ytPlayer = null;
+    let ytPlayerReady = false;
+    let ytSyncTimer = null;
+
+    const videoEl = document.getElementById('local-video');
+// ... existing code ... -->
+    function setPlayerMode(mode) {
+      pausePlayback();
+      playerMode = mode;
+
+      const ytBtn = document.getElementById('mode-youtube-btn');
+      const theaterBtn = document.getElementById('mode-theater-btn');
+      const localBtn = document.getElementById('mode-local-btn');
+
+      const ytStage = document.getElementById('yt-stage');
+      const theaterStage = document.getElementById('theater-stage');
+      const localStage = document.getElementById('local-stage');
+
+      const offsetBar = document.getElementById('sync-offset-bar');
+      const localActions = document.getElementById('local-quick-actions');
+
+      const inactiveCls = 'px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5';
+      ytBtn.className = inactiveCls;
+      theaterBtn.className = inactiveCls;
+      localBtn.className = inactiveCls;
+
+      ytStage.classList.add('hidden');
+      theaterStage.classList.add('hidden');
+      localStage.classList.add('hidden');
+      localActions.classList.add('hidden');
+      localActions.classList.remove('flex');
+
+      if (mode === 'youtube') {
+        ytBtn.className = 'px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-rose-500 text-white shadow-sm flex items-center gap-1.5';
+        ytStage.classList.remove('hidden');
+        offsetBar.classList.remove('hidden');
+      } else if (mode === 'theater') {
+        theaterBtn.className = 'px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-skyBlue text-white shadow-sm flex items-center gap-1.5';
+        theaterStage.classList.remove('hidden');
+        offsetBar.classList.add('hidden');
+      } else {
+        localBtn.className = 'px-4 py-2.5 rounded-2xl font-bold text-sm transition-all bg-peppaDark text-white shadow-sm flex items-center gap-1.5';
+        localStage.classList.remove('hidden');
+        offsetBar.classList.remove('hidden');
+        localActions.classList.remove('hidden');
+        localActions.classList.add('flex');
+      }
+    }
+
+    // =========================================================================
+    // 6.5 YOUTUBE IFRAME BUILDER (Error 153 Fix: referrerpolicy + origin)
+    // =========================================================================
+    function extractYouTubeId(input) {
+      if (!input) return null;
+      const trimmed = input.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const patterns = [
+        /[?&]v=([A-Za-z0-9_-]{11})/,
+        /youtu\.be\/([A-Za-z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+        /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/,
+      ];
+      for (const p of patterns) {
+        const m = trimmed.match(p);
+        if (m) return m[1];
+      }
+      return null;
+    }
+
+    function buildYouTubeIframe(videoId) {
+      currentYtVideoId = videoId;
+      ytPlayerReady = false;
+      stopYtSyncPolling();
+
+      const host = document.getElementById('yt-player-host');
+      host.innerHTML = '';
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'yt-iframe-element';
+      iframe.className = 'w-full h-full border-0';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('allowfullscreen', '');
+
+      let src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+      if (window.location.protocol.startsWith('http') && window.location.origin !== 'null') {
+        src += `&origin=${encodeURIComponent(window.location.origin)}`;
+      }
+      iframe.src = src;
+      host.appendChild(iframe);
+
+      if (ytApiReady && window.YT && window.YT.Player) {
+        attachYouTubePlayer(iframe);
+      }
+    }
+
+    function attachYouTubePlayer(iframeEl) {
+      try {
+        ytPlayer = new YT.Player(iframeEl, {
+          events: {
+            onReady: (e) => {
+              ytPlayerReady = true;
+              try {
+                e.target.setPlaybackRate(SPEED_STEPS[speedIndex]);
+              } catch (_) {}
+            },
+            onStateChange: (e) => {
+              if (playerMode !== 'youtube') return;
+              if (e.data === YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                updatePlayButtonUI();
+                startYtSyncPolling();
+              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                isPlaying = false;
+                updatePlayButtonUI();
+                stopYtSyncPolling();
+              }
+            },
+            onError: () => {
+              showToast('此影片無法內嵌播放，請確認網址或改用故事劇院模式', '⚠️');
+            },
+          },
+        });
+      } catch (err) {
+        console.warn('YT.Player attach warning:', err);
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const iframe = document.getElementById('yt-iframe-element');
+      if (iframe && !ytPlayer) {
+        attachYouTubePlayer(iframe);
+      }
+    };
+
+    function loadYouTubeVideo(rawInput) {
+      const vid = extractYouTubeId(rawInput);
+      if (!vid) {
+        showToast('請輸入有效的 YouTube 網址或 11 碼影片 ID', '⚠️');
+        return false;
+      }
+      document.getElementById('yt-url-input').value = `https://www.youtube.com/watch?v=${vid}`;
+      setPlayerMode('youtube');
+
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+        currentYtVideoId = vid;
+        ytPlayer.loadVideoById(vid);
+      } else {
+        buildYouTubeIframe(vid);
+      }
+      showToast('已載入 YouTube 影片！', '📺');
+      return true;
+    }
+
+    function loadYouTubeFromInput() {
+      const val = document.getElementById('yt-url-input').value;
+      loadYouTubeVideo(val);
+    }
+
+    function startYtSyncPolling() {
+      stopYtSyncPolling();
+      ytSyncTimer = setInterval(() => {
+        if (playerMode !== 'youtube' || !ytPlayer || !ytPlayerReady || !currentScript.length) return;
+        if (typeof ytPlayer.getCurrentTime !== 'function') return;
+
+        const adjustedTime = ytPlayer.getCurrentTime() - subtitleOffset;
+
+        if (isLooping) {
+          const curStart = currentScript[currentIndex].time;
+          const nextStart = currentScript[currentIndex + 1]
+            ? currentScript[currentIndex + 1].time
+            : curStart + 5;
+          if (adjustedTime >= nextStart - 0.15) {
+            ytPlayer.seekTo(Math.max(0, curStart + subtitleOffset), true);
+            return;
+          }
+        }
+
+        let foundIdx = 0;
+        for (let i = 0; i < currentScript.length; i++) {
+          if (adjustedTime >= currentScript[i].time) foundIdx = i;
+        }
+        if (foundIdx !== currentIndex) {
+          currentIndex = foundIdx;
+          renderCurrentLine();
+        }
+      }, 250);
+    }
+
+    function stopYtSyncPolling() {
+      if (ytSyncTimer) {
+        clearInterval(ytSyncTimer);
+        ytSyncTimer = null;
+      }
+    }
+// ... existing code ... -->
+    function startPlayback() {
+      if (playerMode === 'youtube') {
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.playVideo === 'function') {
+          try { ytPlayer.setPlaybackRate(SPEED_STEPS[speedIndex]); } catch (_) {}
+          ytPlayer.playVideo();
+          isPlaying = true;
+          updatePlayButtonUI();
+          startYtSyncPolling();
+        } else {
+          showToast('請直接點擊影片上的播放鍵，或等待播放器載入完成', '📺');
+        }
+      } else if (playerMode === 'local') {
+        if (!localVideoLoaded) {
+          showToast('請先選擇電腦裡的 MP4 影片，或切換到「故事劇院模式」試玩喔！', '📂');
+          return;
+        }
+        videoEl.playbackRate = SPEED_STEPS[speedIndex];
+        videoEl.play().catch(() => {});
+        isPlaying = true;
+        updatePlayButtonUI();
+      } else {
+        isPlaying = true;
+        updatePlayButtonUI();
+        speakCurrentLine();
+      }
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      updatePlayButtonUI();
+      stopYtSyncPolling();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (!videoEl.paused) videoEl.pause();
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+      }
+    }
+// ... existing code ... -->
+    function jumpToLine(idx) {
+      currentIndex = idx;
+      renderCurrentLine();
+      if (playerMode === 'youtube') {
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.seekTo === 'function') {
+          ytPlayer.seekTo(Math.max(0, currentScript[idx].time + subtitleOffset), true);
+          try { ytPlayer.setPlaybackRate(SPEED_STEPS[speedIndex]); } catch (_) {}
+          ytPlayer.playVideo();
+          isPlaying = true;
+          updatePlayButtonUI();
+          startYtSyncPolling();
+        } else {
+          speakText(currentScript[idx].en, SPEED_STEPS[speedIndex]);
+        }
+      } else if (playerMode === 'local') {
+        if (localVideoLoaded) {
+          videoEl.currentTime = Math.max(0, currentScript[idx].time + subtitleOffset);
+          videoEl.playbackRate = SPEED_STEPS[speedIndex];
+          videoEl.play().catch(() => {});
+          isPlaying = true;
+          updatePlayButtonUI();
+        } else {
+          speakText(currentScript[idx].en, SPEED_STEPS[speedIndex]);
+        }
+      } else {
+        isPlaying = true;
+        updatePlayButtonUI();
+        speakCurrentLine();
+      }
+    }
+
+    function prevLine() {
+      if (currentIndex > 0) jumpToLine(currentIndex - 1);
+    }
+    function nextLine() {
+      if (currentIndex < currentScript.length - 1) jumpToLine(currentIndex + 1);
+    }
+
+    function cycleSpeed() {
+      speedIndex = (speedIndex + 1) % SPEED_STEPS.length;
+      const rate = SPEED_STEPS[speedIndex];
+      const labels = { 0.75: '🐢 0.75x 慢速', 1.0: '⚡ 1.0x 正常', 1.25: '🚀 1.25x 較快' };
+      document.getElementById('speed-btn').textContent = labels[rate];
+      videoEl.playbackRate = rate;
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.setPlaybackRate === 'function') {
+        try { ytPlayer.setPlaybackRate(rate); } catch (_) {}
+      }
+      if (isPlaying && playerMode === 'theater') speakCurrentLine();
+    }
+// ... existing code ... -->
+    function applyImportedSubtitles() {
+      const raw = document.getElementById('import-transcript').value.trim();
+      if (!raw) {
+        showToast('請先上傳 .SRT 檔案或貼上逐字稿喔！', '⚠️');
+        return;
+      }
+      const parsed = parseSubtitles(raw);
+      if (!parsed.length) {
+        showToast('找不到有效的時間戳記，請確認格式如 0:05 英文句子', '⚠️');
+        return;
+      }
+      currentScript = parsed;
+      currentIndex = 0;
+      subtitleOffset = 0;
+      updateOffsetUI();
+      document.getElementById('episode-badge-title').textContent = '🎬 自訂匯入互動字幕';
+      renderScriptList();
+      renderCurrentLine();
+      renderFlashcards();
+      switchTab('watch');
+
+      const importYtVal = document.getElementById('import-yt-url').value.trim();
+      if (importYtVal) {
+        loadYouTubeVideo(importYtVal);
+      }
+      showToast(`已套用 ${parsed.length} 句互動字幕！`, '✅');
+    }
+// ... existing code ... -->
+    // =========================================================================
+    // 13. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScriptList();
+      renderCurrentLine();
+      renderFlashcards();
+
+      // Detect sandboxed preview or file:// protocol and show gentle reminder
+      const isSandboxedOrLocalFile =
+        window.location.protocol === 'file:' ||
+        window.location.origin === 'null' ||
+        window.self !== window.top;
+      if (isSandboxedOrLocalFile) {
+        document.getElementById('sandbox-warning-banner').classList.remove('hidden');
+      }
+
+      setPlayerMode('youtube');
+      buildYouTubeIframe(currentYtVideoId);
+    });
+  </script>
+</body>
+</html>
