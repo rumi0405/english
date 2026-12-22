@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>女鵝放電地圖 🎡 台中以北特色公園大冒險</title>
+  <!-- 圓潤可愛繪本風字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFBF2',
+            mint: '#5CC8A1',
+            mintDark: '#3FA882',
+            peach: '#FF8FA3',
+            peachDark: '#E56B82',
+            sunny: '#FFD166',
+            sunnyDark: '#E5B23E',
+            sky: '#6EC1E4',
+            skyDark: '#489EC4',
+            lavender: '#A78BFA',
+            lavenderDark: '#7C3AED',
+            choco: '#4A3B32',
+            chocoLight: '#7D6B60',
+          },
+          fontFamily: {
+            cute: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 基礎與離線 Fallback 樣式 */
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFBF2;
+      color: #4A3B32;
+      background-image: radial-gradient(#F3E8D2 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      margin: 0;
+    }
+
+    /* 糖果立體卡片 */
+    .candy-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 2.5px solid #F0E4D0;
+      border-bottom: 6px solid #E5D4B7;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .candy-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(74, 59, 50, 0.12);
+    }
+
+    /* 糖果按鈕 */
+    .candy-btn {
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+    }
+    .candy-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .candy-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* 已攻略印章 */
+    .visited-stamp {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      transform: rotate(12deg);
+      border: 3px solid #FF8FA3;
+      color: #E56B82;
+      background: rgba(255, 251, 242, 0.94);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      box-shadow: 0 2px 6px rgba(255, 143, 163, 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* 隱藏橫向捲軸 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 動畫 */
+    @keyframes gachaShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.08); }
+      40% { transform: rotate(12deg) scale(1.1); }
+      60% { transform: rotate(-10deg) scale(1.08); }
+      80% { transform: rotate(10deg) scale(1.05); }
+    }
+    .animate-gacha { animation: gachaShake 0.35s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 1.6s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(360px) rotate(720deg) scale(0.6); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-sunny/50">
+
+  <!-- ==================== 頁首：繪本風雲朵區 ==================== -->
+  <header class="relative bg-gradient-to-br from-[#FFE5EC] via-[#FFF3D6] to-[#DCF7EE] pt-6 pb-14 px-4 overflow-hidden">
+    <div class="pointer-events-none select-none opacity-40 text-4xl absolute top-4 left-6">☁️</div>
+    <div class="pointer-events-none select-none opacity-40 text-3xl absolute top-8 right-10">🎈</div>
+    <div class="pointer-events-none select-none opacity-30 text-5xl absolute bottom-10 right-1/4">⛅</div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+      <!-- 頂部：標題與主要按鈕 -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-choco flex items-center gap-2">
+            <span>🎡</span>
+            <span>女鵝放電地圖</span>
+          </h1>
+          <p class="text-sm sm:text-base text-chocoLight font-bold mt-1">
+            台中（含）以北・特色公園大冒險（支援 Google 試算表自動更新）
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openGachaModal()" class="candy-btn bg-peach hover:bg-[#ff7e96] text-white font-black px-5 py-3 text-sm sm:text-base border-b-4 border-peachDark shadow-md flex items-center gap-2">
+            <span class="text-lg">🎲</span>
+            <span>今天去哪玩？扭蛋抽籤</span>
+          </button>
+          <button onclick="openSheetModal()" class="candy-btn bg-sky hover:bg-[#5ab5dc] text-white font-black px-4 py-3 text-sm border-b-4 border-skyDark shadow-md flex items-center gap-1.5">
+            <span>⚙️</span>
+            <span>試算表設定</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Google 試算表同步狀態列 -->
+      <div class="mt-4 bg-white/85 backdrop-blur rounded-2xl px-4 py-2.5 border-2 border-[#EADBC3] flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div id="syncStatusText" class="text-xs sm:text-sm font-black text-choco flex items-center gap-2">
+          <span>📦</span>
+          <span>尚未綁定試算表（目前顯示內建 43 座）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="refreshSheetBtn" onclick="syncFromGoogleSheet(true)" class="candy-btn bg-mint text-white font-black px-3.5 py-1.5 text-xs border-b-2 border-mintDark flex items-center gap-1">
+            <span>🔄</span>
+            <span>立即更新</span>
+          </button>
+          <button onclick="openSheetModal()" class="candy-btn bg-cream text-choco font-bold px-3 py-1.5 text-xs border border-[#EADBC3] hover:bg-sunny/30">
+            ⚙️ 綁定教學
+          </button>
+        </div>
+      </div>
+
+      <!-- 探險進度條卡片 -->
+      <div class="mt-4 bg-white/90 backdrop-blur rounded-[24px] p-4 sm:p-5 border-2 border-amber-200/70 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-sm font-bold text-chocoLight">🏆 探險攻略進度</span>
+            <span id="rankBadge" class="inline-flex items-center gap-1 bg-sunny/40 text-choco font-black text-xs sm:text-sm px-3 py-1 rounded-full border border-sunnyDark/30">
+              放電新手 🎒
+            </span>
+          </div>
+          <div class="text-sm font-black text-choco">
+            已攻略 <span id="visitedCount" class="text-peachDark text-lg">0</span> / <span id="totalCount">43</span> 座公園
+            <span id="progressPercent" class="text-xs font-bold text-chocoLight ml-1">(0%)</span>
+          </div>
+        </div>
+        <div class="w-full h-4 bg-[#F5ECD8] rounded-full overflow-hidden p-0.5 border border-amber-200/60">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-mint via-sunny to-peach transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部雲朵波浪 -->
+    <svg class="absolute bottom-0 left-0 w-full h-8 sm:h-10 text-cream" viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path fill="currentColor" d="M0,40 C120,90 240,0 360,40 C480,80 600,10 720,45 C840,80 960,5 1080,42 C1200,78 1320,15 1440,45 L1440,80 L0,80 Z"></path>
+    </svg>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-6xl mx-auto px-4 mt-4">
+
+    <!-- 縣市分類膠囊按鈕 -->
+    <section aria-label="縣市篩選" class="mb-4">
+      <div id="cityTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <!-- JS 動態渲染 -->
+      </div>
+    </section>
+
+    <!-- 搜尋、特色標籤與快捷切換面板 -->
+    <section class="bg-white rounded-[24px] p-4 sm:p-5 border-2 border-[#F0E4D0] shadow-sm mb-6 space-y-4">
+      <!-- 搜尋框 + 快捷切換 -->
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-chocoLight">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜公園名稱、區域、消防車、溜滑梯、沙坑..."
+            oninput="handleSearch(this.value)"
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-cream border-2 border-[#EADBC3] focus:border-mint focus:outline-none text-sm font-medium placeholder:text-chocoLight/60"
+          />
+        </div>
+
+        <!-- 快捷篩選膠囊 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleQuickFilter('unvisitedOnly')" id="btnUnvisitedOnly" class="px-3.5 py-2 rounded-full border-2 text-xs font-black transition bg-cream text-choco border-[#EADBC3] hover:border-peach">
+            ⬜ 只看未去過
+          </button>
+          <button onclick="toggleQuickFilter('hasReviewOnly')" id="btnHasReviewOnly" class="px-3.5 py-2 rounded-full border-2 text-xs font-black transition bg-cream text-choco border-[#EADBC3] hover:border-lavender">
+            📖 有開箱心得
+          </button>
+          <button onclick="toggleQuickFilter('sheetOnly')" id="btnSheetOnly" class="px-3.5 py-2 rounded-full border-2 text-xs font-black transition bg-cream text-choco border-[#EADBC3] hover:border-sky">
+            ✨ 試算表新增
+          </button>
+        </div>
+      </div>
+
+      <!-- 特色遊具標籤（多選） -->
+      <div class="pt-3 border-t border-dashed border-[#F0E4D0]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-chocoLight tracking-wide">✨ 特色設施篩選（可多選）</span>
+          <button id="clearFiltersBtn" onclick="clearAllFilters()" class="hidden text-xs font-black text-peachDark hover:underline">
+            ✖ 清除所有篩選
+          </button>
+        </div>
+        <div id="tagFilterRow" class="flex flex-wrap gap-2">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果統計 -->
+    <div class="flex items-center justify-between mb-4 px-1">
+      <p class="text-sm font-bold text-chocoLight">
+        找到 <span id="filteredCount" class="text-choco font-black text-base">43</span> 座放電好去處
+      </p>
+      <p class="text-xs text-chocoLight hidden sm:block">
+        💡 打卡與女鵝筆記存在本機，不會被試算表同步覆蓋！
+      </p>
+    </div>
+
+    <!-- 公園卡片網格 -->
+    <section id="parkGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- JS 動態渲染 -->
+    </section>
+
+    <!-- 空狀態 -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-[24px] border-2 border-dashed border-[#E5D4B7]">
+      <div class="text-5xl mb-3">🧸</div>
+      <h3 class="text-lg font-black text-choco">找不到符合條件的公園耶！</h3>
+      <p class="text-sm text-chocoLight mt-1 mb-4">試試看放寬篩選條件，或把口袋名單加進 Google 試算表吧～</p>
+      <button onclick="clearAllFilters()" class="candy-btn bg-sunny text-choco font-black px-5 py-2.5 text-sm border-b-4 border-sunnyDark">
+        🔄 重設所有篩選
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 1. 扭蛋抽籤機 Modal ==================== -->
+  <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-choco/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-cream w-full max-w-md rounded-[28px] border-4 border-sunny shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-peach to-sunny px-5 py-4 flex items-center justify-between text-white">
+        <h2 class="text-xl font-black flex items-center gap-2"><span>🎲</span> 今天去哪玩？扭蛋機</h2>
+        <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 font-black flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-6 text-center">
+        <p id="gachaCandidateInfo" class="text-sm font-bold text-chocoLight mb-3">目前共有 43 座候選公園</p>
+
+        <label class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border-2 border-[#EADBC3] cursor-pointer mb-5 select-none">
+          <input id="gachaUnvisitedOnly" type="checkbox" onchange="updateGachaCandidateCount()" class="w-4 h-4 accent-peach rounded" />
+          <span class="text-sm font-bold text-choco">只抽還沒去過的公園</span>
+        </label>
+
+        <div class="bg-white rounded-[24px] border-2 border-[#F0E4D0] p-6 mb-5 min-h-[185px] flex flex-col items-center justify-center">
+          <div id="gachaBall" class="text-6xl mb-3">🔮</div>
+          <div id="gachaTitle" class="text-lg font-black text-choco">準備好要出發了嗎？</div>
+          <div id="gachaSub" class="text-xs font-bold text-chocoLight mt-1.5 leading-relaxed">按下按鈕讓命運決定今天去哪放電！</div>
+        </div>
+
+        <div id="gachaActionRow" class="flex flex-wrap gap-2 justify-center">
+          <button onclick="spinGacha()" class="candy-btn w-full bg-peach text-white font-black py-3.5 px-6 text-base border-b-4 border-peachDark shadow-md">
+            🎰 轉動扭蛋！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 女鵝心得筆記 Modal ==================== -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-choco/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-cream w-full max-w-md rounded-[28px] border-4 border-mint shadow-2xl overflow-hidden">
+      <div class="bg-mint px-5 py-4 flex items-center justify-between text-white">
+        <h2 class="text-lg font-black flex items-center gap-2"><span>📝</span> 女鵝心得筆記</h2>
+        <button onclick="closeModal('noteModal')" class="w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 font-black flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="noteParkName" class="text-base font-black text-choco bg-white px-4 py-2.5 rounded-2xl border border-[#EADBC3]"></div>
+        <div>
+          <label class="block text-xs font-black text-chocoLight mb-1.5">爸媽與女鵝備忘錄（如：超愛消防車溜滑梯、下次記得帶換洗衣物）</label>
+          <textarea id="noteTextarea" rows="4" placeholder="寫下這次去玩的心得或下次要帶的裝備..." class="w-full p-3.5 rounded-2xl bg-white border-2 border-[#EADBC3] focus:border-mint focus:outline-none text-sm font-medium"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('noteModal')" class="candy-btn bg-white text-chocoLight font-bold px-4 py-2.5 text-sm border-2 border-[#EADBC3]">取消</button>
+          <button onclick="saveParkNote()" class="candy-btn bg-mint text-white font-black px-6 py-2.5 text-sm border-b-4 border-mintDark">💾 儲存筆記</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. Google 試算表設定 & 備份 Modal ==================== -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-choco/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-cream w-full max-w-2xl max-h-[90vh] flex flex-col rounded-[28px] border-4 border-sky shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-sky to-mint px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <h2 class="text-lg sm:text-xl font-black flex items-center gap-2"><span>⚙️</span> 綁定 Google 試算表 & 備份</h2>
+        <button onclick="closeModal('sheetModal')" class="w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 font-black flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- 區塊 A：貼上 CSV 連結 -->
+        <div class="bg-white p-4 rounded-2xl border-2 border-[#F0E4D0] space-y-3">
+          <h3 class="font-black text-choco flex items-center gap-1.5"><span>🔗</span> 貼上 Google 試算表公開 CSV 連結</h3>
+          <p class="text-xs text-chocoLight leading-relaxed">
+            可先在此貼上連結測試（會儲存在此裝置的瀏覽器）。測試成功後，也可把同一串網址貼到程式碼最頂端的 <code class="bg-cream px-1.5 py-0.5 rounded font-bold text-skyDark">DEFAULT_SHEET_CSV_URL</code>，這樣換手機或任何電腦打開都會自動綁定！
+          </p>
+          <input
+            id="sheetUrlInput"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+            class="w-full px-4 py-2.5 rounded-2xl bg-cream border-2 border-[#EADBC3] focus:border-sky focus:outline-none text-sm"
+          />
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveAndSyncSheetUrl()" class="candy-btn bg-sky text-white font-black px-5 py-2.5 text-sm border-b-4 border-skyDark flex items-center gap-1.5">
+              <span>🚀</span> 儲存並立即同步
+            </button>
+            <button onclick="downloadSheetTemplate()" class="candy-btn bg-sunny text-choco font-black px-4 py-2.5 text-sm border-b-4 border-sunnyDark flex items-center gap-1.5">
+              <span>📥</span> 下載試算表範本 (.csv)
+            </button>
+            <button onclick="clearSavedSheetUrl()" class="candy-btn bg-white text-chocoLight font-bold px-3.5 py-2.5 text-xs border-2 border-[#EADBC3]">
+              清除測試連結
+            </button>
+          </div>
+          <div id="modalSyncFeedback" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+        </div>
+
+        <!-- 區塊 B：3 步驟教學 -->
+        <div class="bg-[#EEF9F5] p-4 rounded-2xl border-2 border-mint/40 space-y-2.5 text-xs text-choco leading-relaxed">
+          <h3 class="text-sm font-black text-mintDark">📘 3 步驟綁定 Google 試算表（免改程式碼、隨時加新公園）</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 font-medium">
+            <li>點上方 <strong>「📥 下載試算表範本 (.csv)」</strong>，打開 Google 試算表 → <strong>檔案 → 匯入 → 上傳</strong> 該範本檔（共 8 欄：<code class="bg-white px-1 rounded">名稱, 縣市, 區域, 主打遊具, 放電強度, 標籤, 停車與提醒, 心得連結</code>）。</li>
+            <li>在 Google 試算表點左上角 <strong>檔案 → 共用 → 發佈到網路</strong>，將格式改選為 <strong>「逗號分隔值 (.csv)」</strong>，按發佈並複製產生的連結。</li>
+            <li>把連結貼回上方輸入框按「儲存並立即同步」（或貼進 <code class="bg-white px-1 rounded">parks.html</code> 頂端的 <code class="bg-white px-1 rounded">DEFAULT_SHEET_CSV_URL</code>）。之後滑手機看到別人開箱新公園，直接開試算表填一列（含心得連結），網頁重整就會自動出現！</li>
+          </ol>
+        </div>
+
+        <!-- 區塊 C：女鵝打卡筆記備份與還原 -->
+        <div class="bg-white p-4 rounded-2xl border-2 border-[#F0E4D0] space-y-3">
+          <h3 class="font-black text-choco">💾 女鵝打卡與筆記備份（JSON）</h3>
+          <p class="text-xs text-chocoLight">打卡紀錄與筆記儲存在本機瀏覽器中，換手機或清除快取前可先匯出備份檔。</p>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportNotesBackup()" class="candy-btn bg-mint text-white font-black px-4 py-2 text-xs sm:text-sm border-b-4 border-mintDark">
+              📤 匯出打卡與筆記 (.json)
+            </button>
+            <label class="candy-btn bg-cream text-choco font-black px-4 py-2 text-xs sm:text-sm border-2 border-[#EADBC3] hover:border-mint cursor-pointer inline-flex items-center">
+              <span>📂 還原打卡與筆記 (.json)</span>
+              <input type="file" accept=".json" onchange="importNotesBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Toast 提示條 ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JavaScript 核心邏輯 ==================== -->
+  <script>
+    // =========================================================================
+    // ⭐【Google 試算表自動同步設定區】⭐
+    // 把 Google 試算表「發佈到網路 → 逗號分隔值 (.csv)」的連結貼在下方雙引號內，
+    // 存檔推上 GitHub Pages 後，無論用電腦或手機打開都會自動抓最新清單！
+    // =========================================================================
+    const DEFAULT_SHEET_CSV_URL = "";
+
+    // =========================================================================
+    // 1. 常數與 43 座內建精選特色公園（台中含以北）
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SHEET_URL: 'parks_v2_sheet_url',
+      SHEET_CACHE: 'parks_v2_sheet_cache',
+      USER_NOTES: 'parks_v2_user_notes'
+    };
+
+    const CITIES_ORDER = ['全部', '新北', '台北', '桃園', '新竹', '苗栗', '台中', '基隆', '宜蘭'];
+
+    const TAG_OPTIONS = [
+      { key: '溜滑梯', label: '🛝 溜滑梯' },
+      { key: '沙坑', label: '🏖️ 沙坑' },
+      { key: '攀爬', label: '🧗 攀爬' },
+      { key: '戲水', label: '💦 戲水' },
+      { key: '雨備遮蔭', label: '☔ 雨備遮蔭' },
+      { key: '有公廁', label: '🚻 有公廁' }
+    ];
+
+    const BUILTIN_PARKS = [
+      // === 新北 (12座，含 2026 新整建鶯歌鳳鳴公園) ===
+      { name: '鶯歌鳳鳴公園', city: '新北', district: '鶯歌區', emoji: '🚒', energy: 3, isNew2026: true, tags: ['溜滑梯', '攀爬', '有公廁'], features: '結合鄰近鳳鳴消防分隊的消防救援主題遊戲場、全新公廁與無障礙環狀步道、附設寵物運動區', parking: '周邊路邊停車格及鳳鳴重劃區停車場；全新公廁乾淨好用', reviewUrl: '' },
+      { name: '新北大都會公園熊猴森樂園', city: '新北', district: '三重區', emoji: '🐻', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '31座台灣動物溜滑梯、瀑布滑草場、大黃蜂沙坑、夏日海世界水樂園', parking: '辰光橋周邊多處收費停車場，捷運三重站步行即達；遮蔭較少建議傍晚去', reviewUrl: '' },
+      { name: '林口小熊公園', city: '新北', district: '林口區', emoji: '🧸', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '超可愛巨型小熊主題共融遊戲場、磨石子滑梯、攀爬網與沙坑', parking: '公園周邊路邊停車格充足，附近餐飲方便', reviewUrl: '' },
+      { name: '中和員山公園', city: '新北', district: '中和區', emoji: '⛰️', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '20公尺超長磨石子滑梯、高空滑索、人工草皮滑草坡、大沙坑挖土機', parking: '公園旁有收費停車場，假日早點到；記得帶滑草板', reviewUrl: '' },
+      { name: '新店陽光運動公園', city: '新北', district: '新店區', emoji: '☀️', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '蝶型渠道戲水區、大型共融遊戲場、自由車練習場與超大草皮', parking: '園區專屬平面停車場車位多，夏天戲水記得帶換洗衣物', reviewUrl: '' },
+      { name: '三峽龍學公園', city: '新北', district: '三峽區', emoji: '🦖', energy: 2, tags: ['溜滑梯', '攀爬', '有公廁'], features: '恐龍與甲蟲主題彩繪遊戲場、立體攀爬網、多道溜滑梯', parking: '北大特區周邊停車格與收費場方便，適合輕鬆放電', reviewUrl: '' },
+      { name: '鶯歌永吉公園', city: '新北', district: '鶯歌區', emoji: '🌸', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '三層樓高魔豆旋轉溜滑梯、3D立體彩繪階梯、炮仗花拱門與沙坑', parking: '公園旁有收費停車場，春季賞炮仗花超美', reviewUrl: '' },
+      { name: '鶯歌鳳鳴公兒二機器人公園', city: '新北', district: '鶯歌區', emoji: '🤖', energy: 2, tags: ['溜滑梯', '攀爬', '沙坑'], features: '可愛機器人造型磨石子溜滑梯、攀爬坡與白沙坑，可順遊鳳鳴公園', parking: '重劃區路邊好停車，腹地適中好顧小孩', reviewUrl: '' },
+      { name: '鶯歌逗逗龍公園', city: '新北', district: '鶯歌區', emoji: '🦕', energy: 2, tags: ['溜滑梯', '攀爬', '沙坑'], features: '恐龍主題地景滑梯、攀爬小丘與沙坑，色彩繽紛可愛', parking: '周邊路邊停車方便，適合學齡前與低年級', reviewUrl: '' },
+      { name: '板橋浮洲遊戲場', city: '新北', district: '板橋區', emoji: '🐑', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '河濱大型恐龍與可愛羊咩咩主題遊戲場、寬敞大草地與單車道', parking: '浮洲河濱停車場車位充足，下午微風很舒服', reviewUrl: '' },
+      { name: '汐止星際遊戲場', city: '新北', district: '汐止區', emoji: '🚀', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '八大行星主題遊戲場、星際攀爬網、夏日水星戲水區與彈跳床', parking: '汐止火車站周邊立體停車場，夜間點燈也很漂亮', reviewUrl: '' },
+      { name: '淡海公七簡易自然公園', city: '新北', district: '淡水區', emoji: '🌿', energy: 2, tags: ['溜滑梯', '攀爬', '雨備遮蔭'], features: '森林系自然地形滑梯、木樁攀爬與樹蔭步道，生態豐富', parking: '淡海輕軌周邊路邊車格方便，記得帶防蚊液', reviewUrl: '' },
+
+      // === 台北 (6座) ===
+      { name: '大安森林公園', city: '台北', district: '大安區', emoji: '🌳', energy: 3, tags: ['溜滑梯', '沙坑', '攀爬', '雨備遮蔭', '有公廁'], features: '恐龍造型超大沙坑、活水飛輪、森林系磨石子滑梯與大片樹蔭草地', parking: '大安森林公園地下停車場或捷運大安森林公園站直達', reviewUrl: '' },
+      { name: '天母夢想樂園', city: '台北', district: '士林區', emoji: '⚾', energy: 3, tags: ['溜滑梯', '攀爬', '有公廁'], features: '9公尺巨型棒球主題滑梯、共融旋轉盤、磨石子滑梯與大草皮', parking: '天母運動公園地下停車場，公廁與哺乳室完善', reviewUrl: '' },
+      { name: '花博舞蝶共融遊戲場', city: '台北', district: '中山區', emoji: '🦋', energy: 3, tags: ['溜滑梯', '沙坑', '攀爬', '雨備遮蔭', '有公廁'], features: '毛毛蟲與蝴蝶主題遊戲場、無障礙輪椅鞦韆、遮陽沙坑與音樂互動區', parking: '花博公園停車場或捷運圓山站步行，樹蔭與遮陽棚多', reviewUrl: '' },
+      { name: '南港公園', city: '台北', district: '南港區', emoji: '🌲', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '雨備遮蔭', '有公廁'], features: '森林冒險主題遊戲場、高空滑索、天網攀爬塔與樹屋溜滑梯', parking: '南港公園平面停車場，環境清幽樹蔭多', reviewUrl: '' },
+      { name: '華山大草原遊戲場', city: '台北', district: '中正區', emoji: '🚂', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '煙囪遊戲塔、極限滑索、火車鐵軌沙坑與水沙世界，超受歡迎', parking: '周邊收費停車場或捷運善導寺站步行，玩完可逛華山文創', reviewUrl: '' },
+      { name: '新生公園迷宮花園', city: '台北', district: '中山區', emoji: '✈️', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '地球旅行機場塔台溜滑梯、樹籬迷宮花園，還能超近距離看飛機起降', parking: '新生公園地下停車場，公廁與飲水機完善', reviewUrl: '' },
+
+      // === 桃園 (6座) ===
+      { name: '桃園風禾公園', city: '桃園', district: '桃園區', emoji: '🎢', energy: 3, tags: ['溜滑梯', '沙坑', '有公廁'], features: '全台超人氣50公尺長滾輪溜滑梯、沙坑與大草皮滯洪空間', parking: '周邊多處收費停車場，玩滾輪滑梯建議帶滑草板', reviewUrl: '' },
+      { name: '八德楓樹腳公園', city: '桃園', district: '八德區', emoji: '🍁', energy: 3, tags: ['溜滑梯', '攀爬', '有公廁'], features: '16公尺超高長頸鹿主題遊戲塔、多層攀爬網與大片綠地', parking: '公園旁專屬停車場，全新升級超放電', reviewUrl: '' },
+      { name: '中壢光明公園', city: '桃園', district: '中壢區', emoji: '🏰', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '森林秘密基地高塔滑梯、水舞噴泉、沙坑與樹屋探索區', parking: '光明公園周邊停車場，近中壢夜市', reviewUrl: '' },
+      { name: '平鎮乙未保台紀念公園', city: '桃園', district: '平鎮區', emoji: '⭕', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '雨備遮蔭', '有公廁'], features: '清水模環形建築美拍、地景磨石子滑梯、攀爬網與地下室內展館可吹冷氣', parking: '公園附設大型地下停車場，超好停又有雨備空間', reviewUrl: '' },
+      { name: '大有梯田生態公園', city: '桃園', district: '桃園區', emoji: '🦅', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '極限森林挑戰體能區、高空滑索、磨石子滑梯與夏日戲水區', parking: '民有十街周邊收費停車場，體能區超放電', reviewUrl: '' },
+      { name: '楊梅埔心公園', city: '桃園', district: '楊梅區', emoji: '🌳', energy: 2, tags: ['溜滑梯', '攀爬', '雨備遮蔭', '有公廁'], features: '茶葉主題特色滑梯、攀爬設施與滿滿老樹遮蔭，輕鬆好逛', parking: '周邊路邊停車格與收費場方便', reviewUrl: '' },
+
+      // === 新竹 (5座) ===
+      { name: '新竹公園', city: '新竹', district: '東區', emoji: '🦒', energy: 3, tags: ['溜滑梯', '沙坑', '雨備遮蔭', '有公廁'], features: '大沙坑與特色滑梯，緊鄰新竹市立動物園與玻璃工藝館，可玩一整天', parking: '新竹公園地下停車場，樹蔭多且設施完善', reviewUrl: '' },
+      { name: '竹北蘑菇城堡公園', city: '新竹', district: '竹北市', emoji: '🍄', energy: 2, tags: ['溜滑梯', '攀爬', '沙坑'], features: '童話風可愛蘑菇城堡溜滑梯、攀爬繩網與細白沙坑，超適合拍照', parking: '公24興隆公園周邊路邊車格方便', reviewUrl: '' },
+      { name: '竹北水圳森林公園', city: '新竹', district: '竹北市', emoji: '🦆', energy: 2, tags: ['溜滑梯', '雨備遮蔭', '有公廁'], features: '高鐵特區絕美生態湖畔、木棧道、大草皮與特色遊具，適合野餐', parking: '周邊收費停車場，環境優雅舒適', reviewUrl: '' },
+      { name: 'AI智慧園區公園', city: '新竹', district: '竹北市', emoji: '🤖', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '飛翔雙軌滑索、分齡滑步車練習場、大碗公滑梯與旋轉滑梯', parking: '公園旁專屬收費停車場，全能型放電首選', reviewUrl: '' },
+      { name: '新竹左岸滑步車公園', city: '新竹', district: '頭前溪左岸', emoji: '🚲', energy: 3, tags: ['溜滑梯', '攀爬'], features: '專業級波浪滑步車賽道與滑板場，帶上滑步車就能狂飆放電', parking: '頭前溪左岸免費停車場，風大注意防風防曬', reviewUrl: '' },
+
+      // === 苗栗 (3座) ===
+      { name: '貓裏喵親子公園', city: '苗栗', district: '苗栗市', emoji: '🐙', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '雨備遮蔭', '有公廁'], features: '9公尺巨型八爪章魚多滑道磨石子滑梯、遮陽大沙坑與章魚洗腳池', parking: '苗栗縣議會旁免費停車場，車位多又好停', reviewUrl: '' },
+      { name: '竹南獅山親子公園', city: '苗栗', district: '竹南鎮', emoji: '🦁', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '戲水', '有公廁'], features: '超大型火炎山七滑道地景溜滑梯、攀爬網、鳥巢鞦韆與暑假戲水噴泉', parking: '公園專屬免費停車場，公廁乾淨', reviewUrl: '' },
+      { name: '苑裡灣麗親子公園', city: '苗栗', district: '苑裡鎮', emoji: '🌾', energy: 3, tags: ['溜滑梯', '攀爬', '有公廁'], features: '農村斗笠攀爬網、多道長磨石子滑梯、田園風主題腹地寬廣', parking: '周邊免費停車位充足，好停又好玩', reviewUrl: '' },
+
+      // === 台中 (6座) ===
+      { name: '中央公園飛行美樂地', city: '台中', district: '西屯區', emoji: '🛫', energy: 3, tags: ['溜滑梯', '攀爬', '有公廁'], features: '全國最長32公尺雙軌滑索、飛行主題組合滑梯、30公尺環形滑軌', parking: '中央公園地下停車場多處，陽光公廁新穎乾淨', reviewUrl: '' },
+      { name: '太平馬卡龍公園', city: '台中', district: '太平區', emoji: '🧁', energy: 3, tags: ['溜滑梯', '攀爬', '有公廁'], features: '全台戶外最高11公尺高塔溜滑梯、夢幻馬卡龍攀爬塔與大草地', parking: '公園專屬免費停車場，繽紛好拍必去', reviewUrl: '' },
+      { name: '豐原葫蘆墩公園', city: '台中', district: '豐原區', emoji: '🌺', energy: 3, tags: ['溜滑梯', '攀爬', '沙坑', '有公廁'], features: '水岸花都景觀、多元共融遊具與寬敞草地，適合全家散步放電', parking: '園區周邊多處停車場，公廁完善', reviewUrl: '' },
+      { name: '潭雅神綠園道中科公園', city: '台中', district: '大雅區', emoji: '💦', energy: 3, tags: ['溜滑梯', '沙坑', '戲水', '有公廁'], features: '22公尺超長磨石子溜滑梯、大沙坑與暑假超人氣免費戲水區', parking: '中科公園附設免費停車場，戲水季建議早點到', reviewUrl: '' },
+      { name: '梧棲頂魚寮公園', city: '台中', district: '梧棲區', emoji: '🐋', energy: 2, tags: ['溜滑梯', '攀爬'], features: '超萌巨型鯨魚造型溜滑梯、海洋3D地景彩繪與花園迷宮', parking: '周邊路邊好停車，可順遊三井 Outlet', reviewUrl: '' },
+      { name: '北屯豬事圓滿公園', city: '台中', district: '北屯區', emoji: '🐷', energy: 2, tags: ['溜滑梯', '攀爬', '有公廁'], features: '超可愛小豬主題特色遊具、共融溜滑梯與新穎陽光公廁', parking: '周邊停車格方便，主題可愛超受女鵝喜愛', reviewUrl: '' },
+
+      // === 基隆 (2座) ===
+      { name: '暖暖運動公園', city: '基隆', district: '暖暖區', emoji: '🧗', energy: 2, tags: ['溜滑梯', '攀爬', '有公廁'], features: '大型立體攀爬網、長型溜滑梯、兩組鞦韆與開闊山景', parking: '運動公園附設停車區，空氣好視野佳', reviewUrl: '' },
+      { name: '和平島地質公園親水區', city: '基隆', district: '中正區', emoji: '🌊', energy: 3, tags: ['沙坑', '戲水', '有公廁'], features: '天然海水藍海水池、親子戲水池與留夏沙灘，夏天玩水看魚超讚', parking: '園區收費停車場（入園需購票），沖洗設備完善', reviewUrl: '' },
+
+      // === 宜蘭 (3座) ===
+      { name: '羅東運動公園', city: '宜蘭', district: '羅東鎮', emoji: '🦆', energy: 3, tags: ['溜滑梯', '沙坑', '雨備遮蔭', '有公廁'], features: '47公頃超大綠地、落羽松步道、餵魚池與特色兒童遊戲場', parking: '園區大型停車場，樹蔭多非常適合野餐', reviewUrl: '' },
+      { name: '冬山河生態綠舟', city: '宜蘭', district: '冬山鄉', emoji: '⛵', energy: 3, tags: ['攀爬', '雨備遮蔭', '有公廁'], features: '神秘河道搭船探險、大草皮奔跑與看火車經過（入園銅板價）', parking: '園區停車場，風景如畫超適合親子慢遊', reviewUrl: '' },
+      { name: '宜蘭員山公園', city: '宜蘭', district: '員山鄉', emoji: '🦖', energy: 2, tags: ['溜滑梯', '攀爬', '雨備遮蔭', '有公廁'], features: '巨型恐龍磨石子溜滑梯、戰車展示與大片老樹遮蔭，免費又好拍', parking: '公園旁免費停車場，旁有知名的員山魚丸米粉', reviewUrl: '' }
+    ];
+
+    // =========================================================================
+    // 2. 狀態管理
+    // =========================================================================
+    let sheetParks = [];       // 來自 Google 試算表的公園
+    let mergedParks = [];      // 合併後的最終顯示清單
+    let userNotes = {};        // { [parkKey]: { visited: bool, note: string } }
+    let filters = {
+      city: '全部',
+      tags: [],
+      search: '',
+      unvisitedOnly: false,
+      hasReviewOnly: false,
+      sheetOnly: false
+    };
+    let currentNoteKey = null;
+    let isGachaSpinning = false;
+
+    // 取得目前生效的試算表網址（程式碼設定優先，其次為 localStorage）
+    function getActiveSheetUrl() {
+      if (DEFAULT_SHEET_CSV_URL && DEFAULT_SHEET_CSV_URL.trim()) {
+        return DEFAULT_SHEET_CSV_URL.trim();
+      }
+      return (localStorage.getItem(STORAGE_KEYS.SHEET_URL) || '').trim();
+    }
+
+    // 取得唯一 Key（以名稱為主，確保試算表覆蓋時筆記不遺失）
+    function getParkKey(name) {
+      return String(name || '').trim();
+    }
+
+    // 正規化縣市名稱（例如：新北市 -> 新北、臺北市 -> 台北、臺中市 -> 台中）
+    function normalizeCity(rawCity) {
+      const c = String(rawCity || '').trim().replace('臺', '台');
+      if (c.includes('新北')) return '新北';
+      if (c.includes('台北')) return '台北';
+      if (c.includes('桃園')) return '桃園';
+      if (c.includes('新竹')) return '新竹';
+      if (c.includes('苗栗')) return '苗栗';
+      if (c.includes('台中')) return '台中';
+      if (c.includes('基隆')) return '基隆';
+      if (c.includes('宜蘭')) return '宜蘭';
+      return c || '新北';
+    }
+
+    // =========================================================================
+    // 3. 初始化與資料合併
+    // =========================================================================
+    async function initApp() {
+      // 載入本機打卡與筆記
+      try {
+        userNotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_NOTES) || '{}');
+      } catch {
+        userNotes = {};
+      }
+
+      // 先載入試算表快取（離線秒開）
+      try {
+        const cached = localStorage.getItem(STORAGE_KEYS.SHEET_CACHE);
+        if (cached) sheetParks = JSON.parse(cached);
+      } catch {
+        sheetParks = [];
+      }
+
+      rebuildMergedParks();
+      renderTagFilters();
+      renderAll();
+
+      // 若有設定試算表網址，自動在背景拉取最新資料
+      const activeUrl = getActiveSheetUrl();
+      if (activeUrl) {
+        document.getElementById('sheetUrlInput').value = activeUrl;
+        await syncFromGoogleSheet(false);
+      } else {
+        updateSyncStatusBar('unbound');
+      }
+    }
+
+    // 合併邏輯：
+    // 1. 試算表新公園排最前面並標記 isFromSheet: true
+    // 2. 試算表與內建同名時，以試算表資料覆蓋更新
+    function rebuildMergedParks() {
+      const builtinMap = new Map();
+      BUILTIN_PARKS.forEach(p => builtinMap.set(getParkKey(p.name), { ...p, isFromSheet: false }));
+
+      const newFromSheet = [];
+      sheetParks.forEach(sp => {
+        const key = getParkKey(sp.name);
+        if (!key) return;
+        if (builtinMap.has(key)) {
+          // 同名覆蓋（保留原本的 emoji / isNew2026 若試算表未提供）
+          const orig = builtinMap.get(key);
+          builtinMap.set(key, {
+            ...orig,
+            ...sp,
+            emoji: sp.emoji || orig.emoji || '🎡',
+            isFromSheet: true
+          });
+        } else {
+          newFromSheet.push({ ...sp, isFromSheet: true });
+        }
+      });
+
+      mergedParks = [...newFromSheet, ...Array.from(builtinMap.values())];
+    }
+
+    // =========================================================================
+    // 4. Google 試算表自動同步與 RFC-4180 CSV 解析
+    // =========================================================================
+    async function syncFromGoogleSheet(isManual = false) {
+      const url = getActiveSheetUrl();
+      if (!url) {
+        if (isManual) {
+          showToast('尚未綁定試算表，請先點「⚙️ 試算表設定」貼上連結！');
+          openSheetModal();
+        }
+        updateSyncStatusBar('unbound');
+        return;
+      }
+
+      const btn = document.getElementById('refreshSheetBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>同步中...</span>';
+      updateSyncStatusBar('loading');
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+
+        const rows = parseCSV(csvText);
+        const parsed = rows.map(normalizeSheetRow).filter(Boolean);
+
+        sheetParks = parsed;
+        localStorage.setItem(STORAGE_KEYS.SHEET_CACHE, JSON.stringify(sheetParks));
+        rebuildMergedParks();
+        renderAll();
+
+        updateSyncStatusBar('connected');
+        if (isManual) {
+          showToast(`✅ 同步成功！已載入 ${sheetParks.length} 筆試算表資料`);
+        }
+        return { ok: true, count: sheetParks.length };
+      } catch (err) {
+        // 失敗或離線時，安全回退至快取與內建清單
+        rebuildMergedParks();
+        renderAll();
+        updateSyncStatusBar('offline', err.message);
+        if (isManual) {
+          showToast('⚠️ 無法連線試算表，已顯示離線快取與內建清單');
+        }
+        return { ok: false, error: err.message };
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔄</span><span>立即更新</span>';
+      }
+    }
+
+    function updateSyncStatusBar(state, errMsg = '') {
+      const el = document.getElementById('syncStatusText');
+      const total = mergedParks.length;
+      const customCount = sheetParks.length;
+
+      if (state === 'loading') {
+        el.innerHTML = `<span>⏳</span><span>正在連線 Google 試算表同步最新公園清單...</span>`;
+      } else if (state === 'connected') {
+        el.innerHTML = `<span class="text-mintDark">✅ 已連線 Google 試算表（共 ${total} 座，含 ${customCount} 座試算表資料）</span>`;
+      } else if (state === 'offline') {
+        el.innerHTML = `<span class="text-amber-700">📡 目前離線或讀取失敗，顯示快取與內建共 ${total} 座</span>`;
+      } else {
+        el.innerHTML = `<span>📦 尚未綁定試算表（目前顯示內建 ${total} 座）</span>`;
+      }
+    }
+
+    // RFC-4180 標準 CSV 解析器（支援 UTF-8 BOM、引號、逗號與儲存格內換行）
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
+        } else {
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (c === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (c === '\n' || c === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += c;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+
+      const nonEmpty = rows.filter(r => r.some(cell => cell !== ''));
+      if (nonEmpty.length < 2) return [];
+      const headers = nonEmpty[0];
+      return nonEmpty.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h.trim()] = r[idx] ?? ''; });
+        return obj;
+      });
+    }
+
+    // 將試算表 8 欄資料標準化
+    function normalizeSheetRow(raw) {
+      const pick = (keys) => {
+        for (const k of keys) {
+          for (const rk of Object.keys(raw)) {
+            if (rk.toLowerCase() === k.toLowerCase() && raw[rk]) return String(raw[rk]).trim();
+          }
+        }
+        return '';
+      };
+
+      const name = pick(['名稱', '公園名稱', 'name']);
+      if (!name) return null;
+
+      const city = normalizeCity(pick(['縣市', 'city']));
+      const district = pick(['區域', '行政區', 'district']);
+      const features = pick(['主打遊具', '設施', 'features']) || '特色共融遊戲場';
+      const energyRaw = pick(['放電強度', '強度', 'energy']);
+      const energy = (energyRaw.includes('2') || energyRaw.includes('輕鬆') || energyRaw === '⚡⚡') ? 2 : 3;
+      const tagsStr = pick(['標籤', '分類', 'tags']);
+      const tags = tagsStr ? tagsStr.split(/[,，、|]/).map(s => s.trim()).filter(Boolean) : [];
+      const parking = pick(['停車與提醒', '停車', '備註', 'parking']);
+      const reviewUrl = pick(['心得連結', '開箱連結', '心得', 'reviewUrl', 'url']);
+
+      return {
+        name, city, district, features, energy, tags, parking, reviewUrl,
+        emoji: '✨'
+      };
+    }
+
+    // =========================================================================
+    // 5. 畫面渲染（進度條、縣市、標籤、公園卡片）
+    // =========================================================================
+    function renderAll() {
+      updateProgressDashboard();
+      renderCityTabs();
+      updateQuickFilterUI();
+      renderParkGrid();
+    }
+
+    function getUserMeta(parkName) {
+      const key = getParkKey(parkName);
+      if (!userNotes[key]) userNotes[key] = { visited: false, note: '' };
+      return userNotes[key];
+    }
+
+    function saveUserNotes() {
+      localStorage.setItem(STORAGE_KEYS.USER_NOTES, JSON.stringify(userNotes));
+    }
+
+    function updateProgressDashboard() {
+      const total = mergedParks.length;
+      const visited = mergedParks.filter(p => getUserMeta(p.name).visited).length;
+      const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
+
+      document.getElementById('visitedCount').textContent = visited;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('progressPercent').textContent = `(${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      let rank = '放電新手 🎒';
+      if (visited >= 25) rank = '北中公園大王 👑';
+      else if (visited >= 12) rank = '滑梯征服者 🛝';
+      else if (visited >= 3) rank = '公園小探險家 🧭';
+
+      document.getElementById('rankBadge').textContent = rank;
+    }
+
+    function renderCityTabs() {
+      const container = document.getElementById('cityTabs');
+      container.innerHTML = CITIES_ORDER.map(city => {
+        const count = city === '全部' ? mergedParks.length : mergedParks.filter(p => p.city === city).length;
+        const active = filters.city === city;
+        const activeCls = active
+          ? 'bg-choco text-white border-choco shadow-md scale-[1.02]'
+          : 'bg-white text-choco border-[#EADBC3] hover:bg-sunny/20';
+        const badgeCls = active ? 'bg-sunny text-choco' : 'bg-[#F5ECD8] text-chocoLight';
+        return `
+          <button onclick="setCityFilter('${city}')" class="shrink-0 px-4 py-2 rounded-full border-2 font-black text-sm flex items-center gap-1.5 transition ${activeCls}">
+            <span>${city}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-black ${badgeCls}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTagFilters() {
+      const container = document.getElementById('tagFilterRow');
+      container.innerHTML = TAG_OPTIONS.map(t => {
+        const active = filters.tags.includes(t.key);
+        const cls = active
+          ? 'bg-mint text-white border-mintDark shadow-sm'
+          : 'bg-cream text-choco border-[#EADBC3] hover:border-mint';
+        return `
+          <button onclick="toggleTagFilter('${t.key}')" class="px-3.5 py-1.5 rounded-full border-2 text-xs sm:text-sm font-bold transition ${cls}">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+
+      const hasAny = filters.city !== '全部' || filters.tags.length > 0 || filters.search.trim() !== '' || filters.unvisitedOnly || filters.hasReviewOnly || filters.sheetOnly;
+      document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasAny);
+    }
+
+    function updateQuickFilterUI() {
+      const setBtn = (id, active, activeCls) => {
+        const el = document.getElementById(id);
+        el.className = `px-3.5 py-2 rounded-full border-2 text-xs font-black transition ${active ? activeCls : 'bg-cream text-choco border-[#EADBC3] hover:border-chocoLight'}`;
+      };
+      setBtn('btnUnvisitedOnly', filters.unvisitedOnly, 'bg-peach text-white border-peachDark shadow-sm');
+      setBtn('btnHasReviewOnly', filters.hasReviewOnly, 'bg-lavender text-white border-lavenderDark shadow-sm');
+      setBtn('btnSheetOnly', filters.sheetOnly, 'bg-sky text-white border-skyDark shadow-sm');
+    }
+
+    function getFilteredParks() {
+      const kw = filters.search.trim().toLowerCase();
+      return mergedParks.filter(p => {
+        const meta = getUserMeta(p.name);
+        if (filters.city !== '全部' && p.city !== filters.city) return false;
+        if (filters.unvisitedOnly && meta.visited) return false;
+        if (filters.hasReviewOnly && !(p.reviewUrl && p.reviewUrl.trim())) return false;
+        if (filters.sheetOnly && !p.isFromSheet) return false;
+        if (filters.tags.length > 0 && !filters.tags.every(t => (p.tags || []).includes(t))) return false;
+        if (kw) {
+          const hay = `${p.name} ${p.city} ${p.district || ''} ${p.features || ''} ${(p.tags || []).join(' ')} ${p.parking || ''} ${meta.note || ''}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderParkGrid() {
+      const list = getFilteredParks();
+      const grid = document.getElementById('parkGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('filteredCount').textContent = list.length;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const meta = getUserMeta(p.name);
+        const safeKey = escapeAttr(p.name);
+        const energyText = p.energy >= 3 ? '⚡⚡⚡ 超強放電' : '⚡⚡ 輕鬆放電';
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.city + ' ' + (p.district || '') + ' ' + p.name)}`;
+        const hasReview = Boolean(p.reviewUrl && p.reviewUrl.trim());
+
+        const badges = [];
+        if (p.isFromSheet) {
+          badges.push(`<span class="text-[11px] font-black bg-sky/20 text-skyDark px-2 py-0.5 rounded-full border border-sky/40">✨ 試算表新增</span>`);
+        }
+        if (p.isNew2026) {
+          badges.push(`<span class="text-[11px] font-black bg-peach/20 text-peachDark px-2 py-0.5 rounded-full border border-peach/40">🆕 2026新整建</span>`);
+        }
+
+        const tagPills = (p.tags || []).map(t => {
+          const found = TAG_OPTIONS.find(o => o.key === t);
+          return `<span class="text-[11px] font-bold bg-[#FFF6E0] text-choco px-2.5 py-0.5 rounded-full border border-amber-200/80">${escapeHtml(found ? found.label : t)}</span>`;
+        }).join('');
+
+        const noteBox = meta.note
+          ? `<div class="mt-2.5 bg-[#FFF2F5] border border-peach/30 rounded-xl px-3 py-2 text-xs text-choco font-medium">📝 ${escapeHtml(meta.note)}</div>`
+          : '';
+
+        return `
+          <article class="candy-card relative p-5 flex flex-col justify-between">
+            ${meta.visited ? '<div class="visited-stamp">已攻略！</div>' : ''}
+
+            <div>
+              <!-- 頂部資訊 -->
+              <div class="flex items-start gap-3 pr-14">
+                <div class="w-12 h-12 rounded-2xl bg-cream border-2 border-[#F0E4D0] flex items-center justify-center text-2xl shrink-0">
+                  ${escapeHtml(p.emoji || '🛝')}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-[11px] font-black bg-mint/20 text-mintDark px-2 py-0.5 rounded-full">${escapeHtml(p.city)}${p.district ? '・' + escapeHtml(p.district) : ''}</span>
+                    <span class="text-[11px] font-black bg-sunny/35 text-choco px-2 py-0.5 rounded-full">${energyText}</span>
+                    ${badges.join('')}
+                  </div>
+                  <h3 class="text-base font-black text-choco leading-snug">${escapeHtml(p.name)}</h3>
+                </div>
+              </div>
+
+              <!-- 主打遊具 -->
+              <p class="mt-3 text-sm text-choco/90 font-medium leading-relaxed">
+                ${escapeHtml(p.features)}
+              </p>
+
+              <!-- 特色標籤 -->
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${tagPills}
+              </div>
+
+              <!-- 停車與提醒 -->
+              ${p.parking ? `<div class="mt-3 pt-2.5 border-t border-dashed border-[#F0E4D0] text-xs text-chocoLight font-medium">🅿️ ${escapeHtml(p.parking)}</div>` : ''}
+
+              ${noteBox}
+            </div>
+
+            <!-- 底部操作列 -->
+            <div class="mt-4 pt-3 border-t-2 border-[#F8EFE0] space-y-2">
+              <div class="flex items-center gap-2">
+                <a href="${mapUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-2 px-3 rounded-xl text-xs font-black bg-sky text-white border-b-2 border-skyDark hover:brightness-105 transition">
+                  🗺️ Google 導航
+                </a>
+                ${hasReview ? `
+                  <a href="${escapeAttr(p.reviewUrl)}" target="_blank" rel="noopener" class="flex-1 text-center py-2 px-3 rounded-xl text-xs font-black bg-lavender text-white border-b-2 border-lavenderDark hover:brightness-105 transition">
+                    📖 看開箱心得
+                  </a>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleVisited('${safeKey}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-black transition border-2 ${meta.visited ? 'bg-mint text-white border-mintDark' : 'bg-cream text-choco border-[#EADBC3] hover:border-mint'}">
+                  ${meta.visited ? '✅ 已攻略！' : '⬜ 去過了！'}
+                </button>
+                <button onclick="openNoteModal('${safeKey}')" class="py-2 px-3.5 rounded-xl text-xs font-black bg-cream text-choco border-2 border-[#EADBC3] hover:border-sunny transition">
+                  📝 寫筆記
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. 篩選與互動控制
+    // =========================================================================
+    function setCityFilter(city) {
+      filters.city = city;
+      renderTagFilters();
+      renderAll();
+    }
+
+    function toggleTagFilter(tagKey) {
+      if (filters.tags.includes(tagKey)) {
+        filters.tags = filters.tags.filter(t => t !== tagKey);
+      } else {
+        filters.tags.push(tagKey);
+      }
+      renderTagFilters();
+      renderParkGrid();
+    }
+
+    function toggleQuickFilter(key) {
+      filters[key] = !filters[key];
+      renderTagFilters();
+      updateQuickFilterUI();
+      renderParkGrid();
+    }
+
+    function handleSearch(val) {
+      filters.search = val;
+      renderTagFilters();
+      renderParkGrid();
+    }
+
+    function clearAllFilters() {
+      filters = { city: '全部', tags: [], search: '', unvisitedOnly: false, hasReviewOnly: false, sheetOnly: false };
+      document.getElementById('searchInput').value = '';
+      renderTagFilters();
+      renderAll();
+    }
+
+    function toggleVisited(parkName) {
+      const meta = getUserMeta(parkName);
+      meta.visited = !meta.visited;
+      saveUserNotes();
+      renderAll();
+      showToast(meta.visited ? '🎉 太棒了！成功攻略一座公園！' : '已取消攻略印章');
+    }
+
+    // =========================================================================
+    // 7. 女鵝筆記 Modal
+    // =========================================================================
+    function openNoteModal(parkName) {
+      currentNoteKey = parkName;
+      const meta = getUserMeta(parkName);
+      document.getElementById('noteParkName').textContent = `🎡 ${parkName}`;
+      document.getElementById('noteTextarea').value = meta.note || '';
+      openModal('noteModal');
+    }
+
+    function saveParkNote() {
+      if (!currentNoteKey) return;
+      const meta = getUserMeta(currentNoteKey);
+      meta.note = document.getElementById('noteTextarea').value.trim();
+      saveUserNotes();
+      closeModal('noteModal');
+      renderParkGrid();
+      showToast('📝 女鵝心得筆記已儲存！');
+    }
+
+    // =========================================================================
+    // 8. 扭蛋抽籤機
+    // =========================================================================
+    function openGachaModal() {
+      isGachaSpinning = false;
+      updateGachaCandidateCount();
+      document.getElementById('gachaBall').textContent = '🔮';
+      document.getElementById('gachaBall').classList.remove('animate-gacha');
+      document.getElementById('gachaTitle').textContent = '準備好要出發了嗎？';
+      document.getElementById('gachaSub').textContent = '按下按鈕讓命運決定今天去哪放電！';
+      document.getElementById('gachaActionRow').innerHTML = `
+        <button onclick="spinGacha()" class="candy-btn w-full bg-peach text-white font-black py-3.5 px-6 text-base border-b-4 border-peachDark shadow-md">
+          🎰 轉動扭蛋！
+        </button>
+      `;
+      openModal('gachaModal');
+    }
+
+    function getGachaCandidates() {
+      let list = getFilteredParks();
+      if (document.getElementById('gachaUnvisitedOnly').checked) {
+        list = list.filter(p => !getUserMeta(p.name).visited);
+      }
+      return list;
+    }
+
+    function updateGachaCandidateCount() {
+      document.getElementById('gachaCandidateInfo').textContent = `目前共有 ${getGachaCandidates().length} 座候選公園`;
+    }
+
+    function spinGacha() {
+      if (isGachaSpinning) return;
+      const candidates = getGachaCandidates();
+      if (candidates.length === 0) {
+        showToast('😅 沒有符合條件的候選公園，請放寬篩選條件！');
+        return;
+      }
+
+      isGachaSpinning = true;
+      const ball = document.getElementById('gachaBall');
+      const title = document.getElementById('gachaTitle');
+      const sub = document.getElementById('gachaSub');
+      ball.classList.add('animate-gacha');
+      sub.textContent = '扭蛋機高速運轉中...';
+
+      const timer = setInterval(() => {
+        const r = candidates[Math.floor(Math.random() * candidates.length)];
+        ball.textContent = r.emoji || '🎡';
+        title.textContent = r.name;
+      }, 80);
+
+      setTimeout(() => {
+        clearInterval(timer);
+        ball.classList.remove('animate-gacha');
+        isGachaSpinning = false;
+
+        const w = candidates[Math.floor(Math.random() * candidates.length)];
+        ball.textContent = w.emoji || '🎉';
+        title.textContent = w.name;
+        sub.innerHTML = `<span class="text-mintDark">${escapeHtml(w.city)}${w.district ? '・' + escapeHtml(w.district) : ''}</span><br/>${escapeHtml(w.features)}`;
+
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.city + ' ' + (w.district || '') + ' ' + w.name)}`;
+        const reviewBtn = (w.reviewUrl && w.reviewUrl.trim())
+          ? `<a href="${escapeAttr(w.reviewUrl)}" target="_blank" rel="noopener" class="candy-btn flex-1 bg-lavender text-white font-black py-3 px-4 text-sm border-b-4 border-lavenderDark shadow-md">📖 看開箱心得</a>`
+          : '';
+
+        document.getElementById('gachaActionRow').innerHTML = `
+          <a href="${mapUrl}" target="_blank" rel="noopener" class="candy-btn flex-1 bg-mint text-white font-black py-3 px-4 text-sm border-b-4 border-mintDark shadow-md">
+            🗺️ 立刻出發導航
+          </a>
+          ${reviewBtn}
+          <button onclick="spinGacha()" class="candy-btn w-full bg-sunny text-choco font-black py-2.5 px-4 text-sm border-b-4 border-sunnyDark">
+            🔄 再抽一顆
+          </button>
+        `;
+        launchConfetti();
+      }, 1100);
+    }
+
+    function launchConfetti() {
+      const colors = ['#FF8FA3', '#5CC8A1', '#FFD166', '#6EC1E4', '#A78BFA'];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${20 + Math.random() * 60}vw`;
+        el.style.top = `${20 + Math.random() * 20}vh`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
+      }
+    }
+
+    // =========================================================================
+    // 9. Google 試算表設定彈窗、範本下載與筆記備份
+    // =========================================================================
+    function openSheetModal() {
+      document.getElementById('sheetUrlInput').value = getActiveSheetUrl();
+      document.getElementById('modalSyncFeedback').classList.add('hidden');
+      openModal('sheetModal');
+    }
+
+    async function saveAndSyncSheetUrl() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      const fb = document.getElementById('modalSyncFeedback');
+      if (!url) {
+        showToast('請先貼上 Google 試算表的 CSV 公開連結！');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SHEET_URL, url);
+      fb.className = 'text-xs font-bold p-3 rounded-xl bg-sky/10 text-skyDark';
+      fb.textContent = '⏳ 正在測試連線並解析 CSV...';
+
+      const result = await syncFromGoogleSheet(false);
+      if (result && result.ok) {
+        fb.className = 'text-xs font-bold p-3 rounded-xl bg-mint/15 text-mintDark';
+        fb.textContent = `✅ 綁定成功！已讀取 ${result.count} 筆試算表公園資料並自動合併。`;
+        showToast(`🚀 試算表同步完成（${result.count} 筆）`);
+      } else {
+        fb.className = 'text-xs font-bold p-3 rounded-xl bg-peach/15 text-peachDark';
+        fb.textContent = `❌ 讀取失敗（${result?.error || '網路錯誤'}）。請確認試算表已「發佈到網路」且格式選「逗號分隔值 (.csv)」。`;
+      }
+    }
+
+    function clearSavedSheetUrl() {
+      localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
+      localStorage.removeItem(STORAGE_KEYS.SHEET_CACHE);
+      document.getElementById('sheetUrlInput').value = '';
+      sheetParks = [];
+      rebuildMergedParks();
+      renderAll();
+      updateSyncStatusBar('unbound');
+      showToast('已清除本機測試連結');
+    }
+
+    // 下載 8 欄標準 CSV 範本（UTF-8 BOM 不亂碼，含 2 筆範例）
+    function downloadSheetTemplate() {
+      const headers = ['名稱', '縣市', '區域', '主打遊具', '放電強度', '標籤', '停車與提醒', '心得連結'];
+      const rows = [
+        ['鶯歌鳳鳴公園', '新北市', '鶯歌區', '結合鳳鳴消防分隊的消防救援主題遊戲場、全新公廁與無障礙環狀步道、附設寵物運動區', '3', '溜滑梯,攀爬,有公廁', '周邊路邊停車格及重劃區停車場，全新公廁超乾淨', 'https://www.google.com/search?q=鶯歌鳳鳴公園+開箱'],
+        ['範例口袋新公園', '桃園市', '中壢區', '超長旋轉溜滑梯、立體攀爬網、遮陽細白沙坑', '3', '溜滑梯,攀爬,沙坑,雨備遮蔭,有公廁', '旁有地下停車場，記得帶挖沙工具', 'https://www.google.com/search?q=桃園特色公園+親子']
+      ];
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload(csv, '女鵝放電地圖_Google試算表範本.csv', 'text/csv;charset=utf-8;');
+      showToast('📥 已下載 8 欄標準試算表範本！');
+    }
+
+    function exportNotesBackup() {
+      const payload = { exportedAt: new Date().toISOString(), userNotes };
+      triggerDownload(JSON.stringify(payload, null, 2), `女鵝放電筆記備份_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('📤 已匯出打卡與筆記備份！');
+    }
+
+    function importNotesBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = JSON.parse(evt.target.result);
+          const imported = data.userNotes || data;
+          if (typeof imported === 'object' && imported !== null) {
+            userNotes = { ...userNotes, ...imported };
+            saveUserNotes();
+            renderAll();
+            showToast('✅ 已成功還原女鵝打卡與筆記！');
+            closeModal('sheetModal');
+          }
+        } catch {
+          showToast('❌ 備份檔格式錯誤，請確認是本網頁匯出的 JSON 檔');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // 10. 工具函式
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'animate-pop bg-choco text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-lg border-2 border-sunny/60';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
